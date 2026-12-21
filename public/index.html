@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KingMC Bot Panel — Treo Bot 1.21.11, Auto Sell, Tự Ăn, Chat In-Game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="crown">👑</span>
+    <div>
+      <div class="brand-name">KINGMC <span>BOT PANEL</span></div>
+      <div class="brand-sub">Treo bot Minecraft 1.21.11 • Tự /dn • Auto Sell khi đầy túi • Tự động ăn • Chat in-game</div>
+    </div>
+  </div>
+  <div class="top-status">
+    <span id="statusPill" class="pill offline">● Offline</span>
+    <span id="uptimeText" class="uptime"></span>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ CỘT TRÁI ============ -->
+  <aside class="col-left">
+
+    <section class="card">
+      <h2>🔌 Kết nối server KingMC</h2>
+      <label>IP Server
+        <input id="cfgHost" type="text" placeholder="sgp.kingmc.vn">
+      </label>
+      <div class="row2">
+        <label>Port
+          <input id="cfgPort" type="number" placeholder="25565">
+        </label>
+        <label>Tên bot (username)
+          <input id="cfgUsername" type="text" placeholder="KingBot" maxlength="16">
+        </label>
+      </div>
+      <div class="row2">
+        <label>Phiên bản
+          <select id="cfgVersion">
+            <option value="1.21.11" selected>1.21.11</option>
+            <option value="1.21.4">1.21.4</option>
+            <option value="1.21.1">1.21.1</option>
+            <option value="1.20.4">1.20.4</option>
+            <option value="1.20.1">1.20.1</option>
+            <option value="1.16.5">1.16.5</option>
+          </select>
+        </label>
+        <label>Loại đăng nhập
+          <select id="cfgAuth">
+            <option value="offline">Offline (Crack)</option>
+            <option value="microsoft">Microsoft (Premium)</option>
+          </select>
+        </label>
+      </div>
+      <label>Mật khẩu đăng nhập (/dn) <span class="hint">— mật khẩu acc của bot trong game</span>
+        <input id="cfgPassword" type="password" placeholder="Chưa lưu mật khẩu" autocomplete="current-password">
+      </label>
+      <div class="row2">
+        <label>Lệnh đăng nhập
+          <input id="cfgLoginCommand" type="text" placeholder="/dn {password}">
+        </label>
+        <label>Lệnh đăng ký (nếu acc mới)
+          <input id="cfgRegisterCommand" type="text" placeholder="/dk {password} {password}">
+        </label>
+      </div>
+      <label class="check"><input id="cfgAutoReconnect" type="checkbox"> Tự động kết nối lại khi mất mạng / bị đá</label>
+      <div class="row2">
+        <label>Chờ kết nối lại (giây)
+          <input id="cfgReconnectDelay" type="number" min="2" value="5">
+        </label>
+        <label>Chống AFK mỗi (giây)
+          <input id="cfgAntiAfkSec" type="number" min="10" value="40">
+        </label>
+      </div>
+      <label class="check"><input id="cfgAntiAfk" type="checkbox"> Chống AFK (nhảy + xoay người)</label>
+
+      <div class="btn-row">
+        <button id="btnSaveCfg" class="btn gold">💾 Lưu cấu hình</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnConnect" class="btn green">▶ Kết nối bot</button>
+        <button id="btnDisconnect" class="btn red">■ Ngắt kết nối</button>
+      </div>
+      <p class="note">KingMC dùng lệnh <code>/dn</code> để đăng nhập — bot sẽ tự gửi <code>/dn</code> kèm mật khẩu ở trên ngay khi server yêu cầu. Acc mới chưa có mật khẩu thì bot tự gửi <code>/dk</code> để đăng ký.</p>
+    </section>
+
+    <section class="card">
+      <h2>📊 Chỉ số bot</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">❤️ Máu</span><span id="stHealth" class="stat-val">—</span></div>
+        <div class="stat"><span class="stat-label">🍗 Đói</span><span id="stFood" class="stat-val">—</span></div>
+        <div class="stat"><span class="stat-label">⭐ Cấp XP</span><span id="stXp" class="stat-val">—</span></div>
+        <div class="stat"><span class="stat-label">🎒 Túi đồ</span><span id="stInv" class="stat-val">—</span></div>
+      </div>
+      <div class="bar-row"><span>❤️</span><div class="bar"><div id="hpBar" class="bar-fill hp"></div></div></div>
+      <div class="bar-row"><span>🍗</span><div class="bar"><div id="foodBar" class="bar-fill food"></div></div></div>
+      <div class="stat-line">📍 Vị trí: <b id="stPos">—</b></div>
+      <div class="stat-line">✋ Đang cầm: <b id="stHeld">—</b></div>
+    </section>
+
+    <section class="card">
+      <h2>🎮 Điều khiển di chuyển</h2>
+      <div class="move-pad">
+        <span></span>
+        <button class="move-btn" data-control="forward" title="Đi tới (W)">▲</button>
+        <span></span>
+        <button class="move-btn" data-control="left" title="Sang trái (A)">◀</button>
+        <button class="move-btn" data-control="jump" id="btnJump" title="Nhảy (Space)">⤒</button>
+        <button class="move-btn" data-control="right" title="Sang phải (D)">▶</button>
+        <span></span>
+        <button class="move-btn" data-control="back" title="Lùi (S)">▼</button>
+        <span></span>
+      </div>
+      <div class="btn-row">
+        <button id="btnSwing" class="btn">⚔️ Đánh / Vung tay</button>
+        <button id="btnRespawn" class="btn">♻️ Hồi sinh</button>
+      </div>
+      <p class="note">Giữ phím <b>W A S D</b> khi không gõ ô chat để bot đi lại. Nhấn <b>Space</b> để nhảy.</p>
+    </section>
+
+  </aside>
+
+  <!-- ============ CỘT PHẢI ============ -->
+  <div class="col-right">
+
+    <!-- CHAT IN-GAME: sticky để luôn thấy khi cuộn trang -->
+    <section class="card chat-card">
+      <div class="card-head">
+        <h2>💬 Chat trong game</h2>
+        <button id="btnClearChat" class="mini-btn" type="button">Xoá khung chat</button>
+      </div>
+      <div id="chatBox" class="chat-box"></div>
+      <div class="quick-row" id="quickRow">
+        <button type="button" data-cmd="/spawn">/spawn</button>
+        <button type="button" data-cmd="/home">/home</button>
+        <button type="button" data-cmd="/warp shop">/warp shop</button>
+        <button type="button" data-cmd="/sell">/sell</button>
+        <button type="button" data-cmd="/balance">/balance</button>
+        <button type="button" data-cmd="/ping">/ping</button>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Gõ tin nhắn hoặc lệnh (vd: /spawn) rồi Enter..." maxlength="250" autocomplete="off">
+        <button type="submit" class="btn gold">Gửi ➤</button>
+      </form>
+    </section>
+
+    <div class="two-col">
+
+      <!-- AUTO SELL -->
+      <section class="card">
+        <div class="card-head">
+          <h2>💰 Auto Sell — Tự bán khi đầy túi</h2>
+          <label class="switch"><input id="sellEnabled" type="checkbox"><span></span></label>
+        </div>
+        <p class="note" style="margin-top:0">KingMC không có <code>/sellall</code>, chỉ có <code>/sell</code>. Hệ thống <b>tự nhận diện túi đồ đầy</b> rồi tự gửi <code>/sell</code> bán hết đồ giúp bạn — không cần canh giờ bán.</p>
+        <label>Lệnh bán
+          <input id="sellCommand" type="text" list="sellSuggestions" placeholder="/sell">
+          <datalist id="sellSuggestions">
+            <option value="/sell"></option>
+            <option value="/sell {item}"></option>
+          </datalist>
+        </label>
+        <div class="row2">
+          <label>Túi đầy từ ô thứ (trên 36)
+            <input id="sellOnFullAt" type="number" min="1" max="36" value="34">
+          </label>
+          <div class="countdown">Trạng thái:<br><b id="sellStatus">—</b></div>
+        </div>
+        <label class="check"><input id="sellOnFull" type="checkbox"> Tự động bán khi túi đồ đầy</label>
+        <div class="btn-row">
+          <button id="btnSellNow" class="btn gold">💰 Bán ngay (/sell)</button>
+          <button id="btnSaveSell" class="btn">💾 Lưu Auto Sell</button>
+        </div>
+        <p class="note">Nếu <code>/sell</code> ở KingMC chỉ bán đồ trên tay, đổi ô Lệnh bán thành <code>/sell {item}</code> — bot sẽ tự bán từng loại đồ trong túi.</p>
+      </section>
+
+      <!-- TỰ ĐỘNG ĂN -->
+      <section class="card">
+        <div class="card-head">
+          <h2>🍗 Tự động ăn khi đói</h2>
+          <label class="switch"><input id="eatEnabled" type="checkbox" checked><span></span></label>
+        </div>
+        <p class="note" style="margin-top:0">Bot tự kiểm tra độ đói: đói còn dưới ngưỡng sẽ tự tìm đồ ăn trong túi (thịt chín, bánh mì, táo vàng...) cầm lên tay và ăn cho no.</p>
+        <div class="row2">
+          <label>Đói còn ≤ mức này thì ăn
+            <input id="eatThreshold" type="number" min="1" max="19" value="14">
+          </label>
+          <div class="countdown">Trạng thái:<br><b id="eatStatus">—</b></div>
+        </div>
+        <div class="btn-row">
+          <button id="btnEatNow" class="btn green">🍗 Ăn ngay</button>
+          <button id="btnSaveEat" class="btn">💾 Lưu Tự Động Ăn</button>
+        </div>
+        <p class="note">Nhớ để sẵn đồ ăn trong túi đồ của bot (thịt bò chín, bánh mì...). Bot ưu tiên ăn thịt chín &amp; đồ thường trước, để dành táo vàng cuối cùng.</p>
+      </section>
+    </div>
+
+    <!-- LỆNH LẶP TỰ ĐỘNG -->
+    <section class="card">
+      <div class="card-head"><h2>🔁 Lệnh lặp tự động</h2></div>
+      <p class="note">Bot tự gửi lệnh theo chu kỳ — dùng cho <code>/kit</code>, <code>/vote</code>, <code>/warps</code>, điểm danh... vào đúng giờ tuỳ bạn đặt.</p>
+      <div class="rule-form inline-form">
+        <input id="acCommand" type="text" placeholder="Lệnh: /kit hangngay" style="flex:2">
+        <input id="acInterval" type="number" min="5" value="300" placeholder="Giây" style="max-width:110px">
+        <button id="btnAddAutoCmd" class="btn green" type="button">➕ Thêm</button>
+      </div>
+      <div id="autoCmdList" class="rule-list"></div>
+    </section>
+
+    <!-- TÚI ĐỒ -->
+    <section class="card">
+      <div class="card-head">
+        <h2>🎒 Túi đồ trực tiếp</h2>
+        <span id="invSummary" class="hint"></span>
+      </div>
+      <div id="inventoryGrid" class="inv-grid"></div>
+      <p class="note">Rê chuột lên ô đồ để xem tên vật phẩm. Túi đạt mức đã đặt bot sẽ tự <code>/sell</code> bán; đói bụng bot sẽ tự ăn đồ ăn có trong túi.</p>
+    </section>
+
+    <!-- NHẬT KÝ -->
+    <section class="card">
+      <div class="card-head">
+        <h2>🖥️ Nhật ký hệ thống</h2>
+        <button id="btnClearLog" class="mini-btn" type="button">Xoá log</button>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer">KingMC Bot Panel 1.21.11 — bot treo AFK cho <b>sgp.kingmc.vn:25565</b>, tự <code>/dn</code>, tự <code>/sell</code> khi đầy túi, tự ăn khi đói. Mật khẩu acc chỉ lưu trên máy chủ đang chạy bot (file <code>data/config.json</code>).</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
