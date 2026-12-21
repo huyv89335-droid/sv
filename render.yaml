@@ -1,0 +1,14 @@
+# Render Blueprint — bấm "New +" -> "Blueprint" trên render.com và chọn repo này là tự deploy.
+# Đặt biến PANEL_PASSWORD khi được hỏi (mật khẩu mở web panel của bạn, chỉ bạn biết).
+services:
+  - type: web
+    name: kingmc-bot-panel
+    env: node
+    plan: free
+    branch: arena/fae8b894-sv
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: PANEL_PASSWORD
+        sync: false
