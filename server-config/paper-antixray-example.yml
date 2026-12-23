@@ -1,0 +1,46 @@
+# =============================================================================
+# VÍ DỤ cấu hình Paper anti-xray — dán vào config/paper-world-defaults.yml
+# (hoặc file paper-world.yml riêng của từng world) trên test server của MÀY.
+# Sau khi sửa PHẢI restart server, KHÔNG dùng /reload.
+# =============================================================================
+anticheat:
+  anti-xray:
+    enabled: true
+    # mode 1: thay block bị giấu bằng 1 loại block giả duy nhất theo chiều sâu
+    # mode 2: trộn hidden-blocks + replacement-blocks thành block giả ngẫu nhiên
+    #         -> client của kẻ cheat thấy quặng giả khắp nơi, khó phân biệt thật/giả
+    # mode 3: như mode 2 nhưng mỗi lớp Y của chunk dùng 1 loại block giả (nhẹ băng thông hơn)
+    engine-mode: 2
+    max-block-height: 64
+    update-radius: 2
+    lava-obscures: false
+    use-permission: true   # true = acc có quyền paper.antixray.bypass (dev/staff) thấy bản thật
+    hidden-blocks:
+      - copper_ore
+      - deepslate_copper_ore
+      - gold_ore
+      - deepslate_gold_ore
+      - iron_ore
+      - deepslate_iron_ore
+      - raw_iron_block
+      - lapis_ore
+      - deepslate_lapis_ore
+      - diamond_ore
+      - deepslate_diamond_ore
+      - redstone_ore
+      - deepslate_redstone_ore
+      - emerald_ore
+      - deepslate_emerald_ore
+    replacement-blocks:
+      # Ở mode 2/3, tile entity (chest...) KHÔNG đặt vào hidden-blocks được,
+      # nhưng đặt vào replacement-blocks thì được -> giúp giấu rương chôn dưới đất.
+      - chest
+      - stone
+      - oak_planks
+      - deepslate
+      - dirt
+      - granite
+      - diorite
+      - andesite
+      - tuff
+      - gravel

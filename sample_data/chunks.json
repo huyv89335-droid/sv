@@ -1,0 +1,36 @@
+{
+  "chunks": [
+    {
+      "x": 0, "z": 0,
+      "blocks": { "stone": 9000, "dirt": 800, "coal_ore": 14 },
+      "tags": ["natural_cave"]
+    },
+    {
+      "x": 1, "z": 0,
+      "tile_entities": { "chest": 18, "hopper": 6, "barrel": 10 },
+      "blocks": { "stone": 7000, "deepslate_bricks": 220, "lantern": 16 },
+      "storage_below_y0": 14,
+      "has_tunnel": true,
+      "tags": ["underground_base"]
+    },
+    {
+      "x": 2, "z": 0,
+      "tile_entities": { "chest": 9, "shulker_box": 3 },
+      "blocks": { "stone": 7500, "smooth_stone": 180 },
+      "storage_below_y0": 6,
+      "tags": ["underground_base"]
+    },
+    {
+      "x": 5, "z": 3,
+      "tile_entities": { "chest": 2 },
+      "blocks": { "mossy_cobblestone": 300, "spawner": 1 },
+      "tags": ["dungeon"]
+    },
+    {
+      "x": -4, "z": 2,
+      "tile_entities": { "chest": 4, "barrel": 3 },
+      "blocks": { "oak_planks": 400, "tuff_bricks": 500 },
+      "tags": ["trial_chamber"]
+    }
+  ]
+}
