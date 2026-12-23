@@ -27,6 +27,11 @@ python3 tools/chunk_analyzer.py --demo
 # Dữ liệu của mày (JSON theo format trong sample_data/chunks.json)
 python3 tools/chunk_analyzer.py sample_data/chunks.json --threshold 50 --peak-file peaks.json --out report.json
 
+# Đo hiệu quả anti-xray: mô phỏng engine-mode 1/2 của Paper trên cùng dữ liệu
+# (storage/entity ngầm bị thay bằng block giả trước khi chấm điểm lại)
+python3 tools/chunk_analyzer.py --demo --simulate mode1
+python3 tools/chunk_analyzer.py --demo --simulate mode2
+
 # Test
 python3 -m unittest discover -s tests -v
 ```

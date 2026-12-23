@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from chunk_analyzer import analyze, score_chunk, update_peaks  # noqa: E402
+from chunk_analyzer import analyze, obfuscate_chunk, score_chunk, update_peaks  # noqa: E402
 
 
 class TestChunkAnalyzer(unittest.TestCase):
@@ -60,6 +60,24 @@ class TestChunkAnalyzer(unittest.TestCase):
         update_peaks(peaks, [score_chunk({"x": 3, "z": 3, "tile_entities": {"chest": 9}})])
         update_peaks(peaks, [score_chunk({"x": 3, "z": 3, "tile_entities": {"chest": 1}})])
         self.assertEqual(peaks["3,3"]["peak_score"], 108)  # 9 chest x 12, giữ đỉnh cao nhất
+
+
+    def test_obfuscation_simulation_hides_underground_base(self):
+        chunk = {
+            "x": 1, "z": 0,
+            "tile_entities": {"chest": 18, "hopper": 6, "shulker_box": 3},
+            "blocks": {"stone": 7000, "deepslate_bricks": 220},
+            "entities": {"armor_stand": 4},
+            "storage_below_y0": 14, "has_tunnel": True,
+            "tags": ["underground_base"],
+        }
+        raw = score_chunk(chunk)["score"]
+        sim1 = score_chunk(obfuscate_chunk(chunk, "mode1"))["score"]
+        sim2 = score_chunk(obfuscate_chunk(chunk, "mode2"))["score"]
+        self.assertGreaterEqual(raw, 50)          # chưa obfuscate: lộ sạch
+        self.assertLess(sim1, 50)                  # mode1: storage ngầm bị giấu
+        self.assertLess(sim2, 50)                  # mode2: tương tự
+        self.assertEqual(chunk["tile_entities"]["chest"], 18)  # không sửa dữ liệu gốc
 
 
 if __name__ == "__main__":

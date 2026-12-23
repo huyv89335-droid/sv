@@ -110,6 +110,43 @@ def _merged_counts(chunk: dict) -> dict[str, int]:
     return counts
 
 
+def _is_storage(name: str) -> bool:
+    return "shulker_box" in name or name in STORAGE_WEIGHTS
+
+
+def obfuscate_chunk(chunk: dict, mode: str) -> dict:
+    """MÔ PHỎNG dữ liệu client nhận được khi anti-xray của server mày hoạt động.
+
+    Đây là mô phỏng phía phòng thủ chạy trên dữ liệu test của mày, không phải
+    bypass: ta thay storage/tile-entity ngầm bằng block giả (stone) giống
+    cách Paper engine-mode 1/2 obfuscate chunk trước khi gửi xuống client,
+    rồi chấm điểm lại để xem finder còn thấy gì không.
+
+    - mode1: giấu storage + entity ngầm, bỏ deep-bonus/tunnel/light.
+    - mode2: như mode1 (structural blocks vẫn giữ nguyên để mô phỏng bảo thủ —
+      trên server thật mode 2 còn trộn thêm quặng giả vào replacement-blocks).
+    """
+    import copy
+
+    out = copy.deepcopy(chunk)
+    if mode == "none":
+        return out
+    hidden = 0
+    for field in ("blocks", "tile_entities"):
+        counts = out.get(field) or {}
+        for name in list(counts):
+            if _is_storage(name):
+                hidden += int(counts.pop(name))
+    if hidden:
+        blocks = out.setdefault("blocks", {})
+        blocks["stone"] = int(blocks.get("stone", 0)) + hidden
+    out["entities"] = {}
+    out["storage_below_y0"] = 0
+    out["has_tunnel"] = False
+    out["light_anomaly"] = 0
+    return out
+
+
 def score_chunk(chunk: dict) -> dict:
     counts = _merged_counts(chunk)
     breakdown: dict[str, float] = {}
@@ -261,6 +298,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("input", nargs="?", help="File JSON chứa danh sách chunk (xem sample_data/chunks.json)")
     p.add_argument("--demo", action="store_true", help="Chạy dữ liệu mẫu, không cần file input")
     p.add_argument("--threshold", type=float, default=50.0, help="Điểm tối thiểu để flag một chunk (mặc định 50)")
+    p.add_argument("--simulate", choices=["none", "mode1", "mode2"], default="none",
+                   help="Mô phỏng anti-xray engine-mode 1/2 của Paper trên dữ liệu test (mặc định: none = dữ liệu gốc)")
     p.add_argument("--peak-file", type=Path, default=None, help="File JSON lưu peak-score từng chunk (relog test)")
     p.add_argument("--out", type=Path, default=None, help="Ghi report JSON ra file này")
     args = p.parse_args(argv)
@@ -272,6 +311,10 @@ def main(argv: list[str] | None = None) -> int:
         chunks = data["chunks"] if isinstance(data, dict) else data
     else:
         p.error("Cần truyền file input hoặc dùng --demo")
+
+    if args.simulate != "none":
+        chunks = [obfuscate_chunk(c, args.simulate) for c in chunks]
+        print(f"[Mô phỏng anti-xray {args.simulate}: storage/entity ngầm đã bị thay bằng block giả]\n")
 
     report = analyze(chunks, threshold=args.threshold)
 
